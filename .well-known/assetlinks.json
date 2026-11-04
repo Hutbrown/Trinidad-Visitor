@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.hutbrown.trinidadvisitor",
+      "sha256_cert_fingerprints": ["20:F3:B8:DC:EE:F8:C4:0F:89:BC:5E:6F:14:F1:1E:5D:9F:53:15:CD:B1:06:86:6B:DD:FC:79:F6:F9:FC:17:A0"]
+    }
+  }
+]
