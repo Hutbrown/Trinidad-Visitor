@@ -1,4 +1,4 @@
-// Builds plain, Google-readable pages for www.trinidadcoloradoguide.com
+// Builds plain, Google-readable pages for trinidadcoloradoguide.com
 // from the app's Supabase listings. Runs on every Netlify deploy (see netlify.toml).
 // The app itself (index.html) is not touched.
 //
@@ -16,7 +16,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const SITE = "https://www.trinidadcoloradoguide.com";
+// Primary domain in Netlify is the bare domain; www redirects to it.
+const SITE = "https://trinidadcoloradoguide.com";
 const APP = "https://trinidadvisitir.netlify.app";
 const SUPABASE = "https://ewhbaonztptekvmeqzky.supabase.co";
 // Public (publishable) key — the same one the app ships in index.html.
