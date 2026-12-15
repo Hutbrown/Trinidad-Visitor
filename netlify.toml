@@ -1,0 +1,9 @@
+# The app (index.html) needs no build. This step only adds the plain
+# Google-readable pages for www.trinidadcoloradoguide.com from Supabase.
+# If it fails, Netlify keeps the last good deploy live, so the app is never affected.
+[build]
+  publish = "."
+  command = "node scripts/build-pages.mjs"
+
+[build.environment]
+  NODE_VERSION = "22"
