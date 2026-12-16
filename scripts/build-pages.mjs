@@ -181,15 +181,7 @@ function facts(cat, l) {
 function detailJsonLd(cat, l, canon) {
   const d = l.data || {};
   const p = phone(d.phone), w = url(d.website);
-  if (cat.key === "events") {
-    return {
-      "@context": "https://schema.org", "@type": "Event", name: l.name, description: plain(l.desc, 400) || undefined,
-      startDate: l.start_date || undefined, endDate: l.end_date || l.start_date || undefined,
-      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", eventStatus: "https://schema.org/EventScheduled",
-      location: { "@type": "Place", name: clean(d.location) || "Trinidad, Colorado", address: clean(l.address) || "Trinidad, CO 81082" },
-      url: w || SITE + canon,
-    };
-  }
+  if (cat.key === "events") return eventJsonLd(l, canon, w);
   const o = { "@context": "https://schema.org", "@type": cat.schema, name: l.name, url: SITE + canon };
   if (clean(l.desc)) o.description = plain(l.desc, 400);
   if (clean(l.address)) o.address = clean(l.address);
@@ -199,6 +191,73 @@ function detailJsonLd(cat, l, canon) {
   if ((cat.key === "restaurants" || cat.key === "eatstay") && d.priceLevel) o.priceRange = d.priceLevel;
   const lat = parseFloat(l.lat), lng = parseFloat(l.lng);
   if (lat && lng) o.geo = { "@type": "GeoCoordinates", latitude: lat, longitude: lng };
+  return o;
+}
+
+// ---------- event structured data (Google "Events" rich results) ----------
+// Only fills a field when the listing really has the information — Google prefers
+// a missing field to a made-up one.
+const VENUES = [
+  { match: /131 W(est)? Main/i, name: "Main Street LIVE", url: "https://mainstreetlive.org" },
+  { match: /911 Robinson|Mt\.? Carmel/i, name: "Mt. Carmel Wellness & Community Center", url: "https://www.mtcarmelcenter.org" },
+  { match: /150 E(ast)? Main/i, name: "A.R. Mitchell Museum of Western Art" },
+  { match: /155 E(ast)? Main/i, name: "The Well", url: "https://wellhoteltrinidad.com" },
+  { match: /202 N(orth)? Animas/i, name: "Trinidad Carnegie Public Library" },
+  { match: /424 W(est)? Main/i, name: "Skateland" },
+];
+
+function eventOrganizer(l) {
+  const d = l.data || {};
+  const where = [d.location, l.address, d.source].map(clean).join(" | ");
+  const v = VENUES.find((x) => x.match.test(where));
+  // Known venues only — a park or street address isn't necessarily who runs the event.
+  return v ? { "@type": "Organization", name: v.name, ...(v.url ? { url: v.url } : {}) } : undefined;
+}
+
+function eventPerformer(l) {
+  // Only when the event name itself says who leads it ("hosted by Kevin Cosmico", "with instructor Kay Evans").
+  const m = l.name.match(/\b(?:[Hh]osted by|with instructor|featuring|ft\.?|with)\s+([A-Z][\w'.-]+(?:\s+[A-Z][\w'.-]+){0,2})\s*$/);
+  return m ? { "@type": "Person", name: m[1] } : undefined;
+}
+
+function eventOffers(l, w) {
+  const a = clean((l.data || {}).admission);
+  if (!a) return undefined;
+  const base = { "@type": "Offer", priceCurrency: "USD", availability: "https://schema.org/InStock", url: w || undefined };
+  if (/\bfree\b/i.test(a) && !/\$/.test(a)) return { ...base, price: 0 };
+  const prices = [...a.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)/g)].map((m) => parseFloat(m[1]));
+  if (!prices.length) return undefined;
+  return { ...base, price: Math.min(...prices) };
+}
+
+// End date: a full end time if we have one after the start; else the last day if it's a
+// later day; else leave it out (optional for Google, and better than an end before the start).
+function eventEnd(l, start) {
+  const e = clean((l.data || {}).endISO);
+  if (e.includes("T") && start && e > start) return e;
+  if (l.end_date && l.start_date && l.end_date > l.start_date) return l.end_date;
+  return undefined;
+}
+
+function eventJsonLd(l, canon, w) {
+  const d = l.data || {};
+  const where = clean(d.location) || clean(l.address) || "Trinidad, Colorado";
+  const img = url(d.image) || `${SITE}/og-image.png`;
+  const desc = plain(l.desc, 400) ||
+    `${l.name} in Trinidad, Colorado${fmtDate(l.start_date) ? " on " + fmtDate(l.start_date) : ""}${where ? " at " + where : ""}.`;
+  const start = clean(d.startISO) || l.start_date || undefined;
+  const o = {
+    "@context": "https://schema.org", "@type": "Event", name: l.name, description: desc, image: [img],
+    startDate: start,
+    endDate: eventEnd(l, start),
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", eventStatus: "https://schema.org/EventScheduled",
+    location: { "@type": "Place", name: clean(d.location).split(",")[0] || "Trinidad, Colorado", address: clean(l.address) || where || "Trinidad, CO 81082" },
+    url: w || SITE + canon,
+  };
+  const org = eventOrganizer(l), perf = eventPerformer(l), off = eventOffers(l, w);
+  if (org) o.organizer = org;
+  if (perf) o.performer = perf;
+  if (off) o.offers = off;
   return o;
 }
 
