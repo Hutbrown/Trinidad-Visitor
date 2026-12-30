@@ -200,10 +200,10 @@ function detailJsonLd(cat, l, canon) {
 const VENUES = [
   { match: /131 W(est)? Main/i, name: "Main Street LIVE", url: "https://mainstreetlive.org" },
   { match: /911 Robinson|Mt\.? Carmel/i, name: "Mt. Carmel Wellness & Community Center", url: "https://www.mtcarmelcenter.org" },
-  { match: /150 E(ast)? Main/i, name: "A.R. Mitchell Museum of Western Art" },
+  { match: /150 E(ast)? Main/i, name: "A.R. Mitchell Museum of Western Art", url: "https://armitchellmuseum.com" },
   { match: /155 E(ast)? Main/i, name: "The Well", url: "https://wellhoteltrinidad.com" },
   { match: /202 N(orth)? Animas/i, name: "Trinidad Carnegie Public Library" },
-  { match: /424 W(est)? Main/i, name: "Skateland" },
+  { match: /424 W(est)? Main/i, name: "Skateland", url: "https://www.socoskateland.com" },
 ];
 
 function eventOrganizer(l) {
@@ -220,22 +220,46 @@ function eventPerformer(l) {
   return m ? { "@type": "Person", name: m[1] } : undefined;
 }
 
-function eventOffers(l, w) {
+// Ticket link: the event's own website. A free event has nothing to buy, so its page here
+// will do. A paid event with no link stays blank — our page can't sell the ticket.
+// validFrom (when tickets go on sale) is left out on purpose: we don't collect it.
+function eventOffers(l, w, pageUrl) {
   const a = clean((l.data || {}).admission);
   if (!a) return undefined;
   const base = { "@type": "Offer", priceCurrency: "USD", availability: "https://schema.org/InStock", url: w || undefined };
-  if (/\bfree\b/i.test(a) && !/\$/.test(a)) return { ...base, price: 0 };
+  if (/\bfree\b/i.test(a) && !/\$/.test(a)) return { ...base, price: 0, url: w || pageUrl };
   const prices = [...a.matchAll(/\$\s?(\d+(?:\.\d{1,2})?)/g)].map((m) => parseFloat(m[1]));
   if (!prices.length) return undefined;
   return { ...base, price: Math.min(...prices) };
 }
 
+// Length in ms of a one-day event, read from a posted range like "7:00 PM – 9:00 PM".
+// Ranges past midnight ("8:00 PM – 1:00 AM") work too. Returns 0 unless there is exactly
+// one range and its first time matches the event's real start time.
+function postedLength(l, start) {
+  const d = l.data || {};
+  const mins = (h, m, ap) => (Number(h) % 12) * 60 + Number(m || 0) + (/p/i.test(ap) ? 720 : 0);
+  const re = /\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\s*[-–—]\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b/gi;
+  const found = [...`${clean(d.date)} | ${clean(d.time)}`.matchAll(re)];
+  if (found.length !== 1) return 0;
+  const [, h1, m1, a1, h2, m2, a2] = found[0];
+  const from = mins(h1, m1, a1), to = mins(h2, m2, a2);
+  const local = new Date(start).toLocaleTimeString("en-GB", { timeZone: "America/Denver", hour: "2-digit", minute: "2-digit" });
+  const [lh, lm] = local.split(":").map(Number);
+  if (lh * 60 + lm !== from) return 0;
+  return ((to - from + 1440) % 1440) * 60000;
+}
+
 // End date: a full end time if we have one after the start; else the last day if it's a
-// later day; else leave it out (optional for Google, and better than an end before the start).
+// later day; else the posted end time of a one-day event; else leave it out (optional for Google, and better than an end before the start).
 function eventEnd(l, start) {
   const e = clean((l.data || {}).endISO);
   if (e.includes("T") && start && e > start) return e;
   if (l.end_date && l.start_date && l.end_date > l.start_date) return l.end_date;
+  if (start && start.includes("T") && !isNaN(new Date(start))) {
+    const len = postedLength(l, start);
+    if (len) return new Date(new Date(start).getTime() + len).toISOString();
+  }
   return undefined;
 }
 
@@ -254,7 +278,7 @@ function eventJsonLd(l, canon, w) {
     location: { "@type": "Place", name: clean(d.location).split(",")[0] || "Trinidad, Colorado", address: clean(l.address) || where || "Trinidad, CO 81082" },
     url: w || SITE + canon,
   };
-  const org = eventOrganizer(l), perf = eventPerformer(l), off = eventOffers(l, w);
+  const org = eventOrganizer(l), perf = eventPerformer(l), off = eventOffers(l, w, SITE + canon);
   if (org) o.organizer = org;
   if (perf) o.performer = perf;
   if (off) o.offers = off;
