@@ -117,7 +117,7 @@ function page({ title, desc, canon, crumbs = [], hero = "", body, jsonld }) {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE}${canon}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${SITE}${canon}"><meta property="og:image" content="${SITE}/og-image.png">
+<meta property="og:url" content="${SITE}${canon}"><meta property="og:image" content="${SITE}/og-peak.jpg">
 <link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>${CSS}</style>
 ${ld}
@@ -279,7 +279,7 @@ function eventEnd(l, start) {
 function eventJsonLd(l, canon, w) {
   const d = l.data || {};
   const where = clean(d.location) || clean(l.address) || "Trinidad, Colorado";
-  const img = url(d.image) || `${SITE}/og-image.png`;
+  const img = url(d.image) || `${SITE}/og-peak.jpg`;
   const desc = plain(l.desc, 400) ||
     `${l.name} in Trinidad, Colorado${fmtDate(l.start_date) ? " on " + fmtDate(l.start_date) : ""}${where ? " at " + where : ""}.`;
   const start = clean(d.startISO) || l.start_date || undefined;
