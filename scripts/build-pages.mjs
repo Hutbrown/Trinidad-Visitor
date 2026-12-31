@@ -76,20 +76,21 @@ async function loadListings() {
 
 // ---------- page shell ----------
 const CSS = `
-:root{--rust:#a4472a;--brown:#5b3a29;--ink:#22302a;--muted:#5f6b64;--bg:#faf7f2;--card:#fff;--line:#e7dfd3}
+/* Colors come from the app palette in index.html */
+:root{--blue:#1F5A96;--ink:#1C1A17;--muted:#625E57;--bg:#E3EEF7;--card:#fff;--line:#CBDEEE;--tab:#D3E4F2;--amber:#C9973A}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
-a{color:var(--rust)}header.top{background:linear-gradient(135deg,var(--rust),var(--brown));color:#fff}
+a{color:var(--blue)}header.top{background:var(--blue);color:#fff}
 header.top .in{max-width:880px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header.top a{color:#fff;text-decoration:none;font-weight:700}header.top nav a{font-weight:500;margin-left:14px;font-size:.95rem;opacity:.95}
-main{max-width:880px;margin:0 auto;padding:22px 20px 40px}h1{font-size:1.9rem;line-height:1.2;margin:.2em 0 .3em}
+main{max-width:880px;margin:0 auto;padding:22px 20px 40px}h1,ul.list li a,.grid a,header.top .in>a{font-family:Georgia,serif}.grid a span{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}h1{font-size:1.9rem;line-height:1.2;margin:.2em 0 .3em}
 .crumbs{font-size:.88rem;color:var(--muted)}.crumbs a{color:var(--muted)}.lead{color:var(--muted);font-size:1.05rem}
-.cta{display:inline-block;background:var(--rust);color:#fff;text-decoration:none;font-weight:600;padding:11px 18px;border-radius:10px;margin:6px 8px 6px 0}
-.cta.alt{background:#fff;color:var(--rust);border:1px solid var(--rust)}
+.cta{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;padding:11px 18px;border-radius:10px;margin:6px 8px 6px 0}
+.cta.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}
 ul.list{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}ul.list li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 ul.list li a{font-weight:650;text-decoration:none;font-size:1.05rem}ul.list .sub{display:block;color:var(--muted);font-size:.92rem}
-.badge{display:inline-block;background:#f3e3d8;color:var(--brown);font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.badge{display:inline-block;background:#FFF8E8;color:#7A5200;border:1px solid var(--amber);font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:middle}
 dl.facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-dl.facts dt{font-weight:650}dl.facts dd{margin:0}.deal{background:#fff5e8;border:1px dashed var(--rust);border-radius:12px;padding:12px 14px;margin:16px 0}
+dl.facts dt{font-weight:650}dl.facts dd{margin:0}.deal{background:#FFF8E8;border:1px dashed var(--amber);border-radius:12px;padding:12px 14px;margin:16px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:18px 0}.grid a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;font-weight:650}
 .grid a span{display:block;color:var(--muted);font-weight:400;font-size:.9rem}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}footer .in{max-width:880px;margin:0 auto;padding:18px 20px}
