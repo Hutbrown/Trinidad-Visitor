@@ -40,7 +40,10 @@ const CATS = [
 
 // Other towns' visitor guides, shown on /neighbors/. Add a line to add a neighbor.
 const NEIGHBORS = [
-  { name: "EstesPark360", url: "https://estespark360.org/", place: "Estes Park & Rocky Mountain National Park, Colorado", desc: "A free guide to Estes Park and Rocky Mountain National Park, written by local residents. Look here for dining, lodging, trails, wildlife and events." },
+  { group: "North of Trinidad", name: "Spanish Peaks Country", url: "https://spanishpeakscountry.com/", place: "Walsenburg & La Veta, Huerfano County, Colorado", desc: "Huerfano County's visitor guide, with a newsletter you can sign up for." },
+  { group: "North of Trinidad", name: "Fremont360", url: "https://fremont360.com/", place: "Cañon City & Royal Gorge, Fremont County, Colorado", desc: "Events, things to do and a free weekly magazine for Fremont County." },
+  { group: "North of Trinidad", name: "EstesPark360", url: "https://estespark360.org/", place: "Estes Park & Rocky Mountain National Park, Colorado", desc: "A free guide to Estes Park and Rocky Mountain National Park, written by local residents. Look here for dining, lodging, trails, wildlife and events." },
+  { group: "South over Raton Pass", name: "Explore Raton", url: "https://www.exploreraton.com/", place: "Raton, Colfax County, New Mexico", desc: "Raton's visitor guide, with places to stay and eat, outdoor activities and local events." },
 ];
 
 // ---------- helpers ----------
@@ -401,9 +404,10 @@ ${cat.key !== "events" || l.address ? `<a class="cta alt" href="${esc(mapLink(l.
     crumbs: [{ name: "Trinidad Guide", href: "/guide/" }, { name: "Neighboring Guides" }],
     body: `<h1>Neighboring Town Guides</h1>
 <p class="lead">Road-tripping past Trinidad? These guides can help you plan the next stop.</p>
+${[...new Set(NEIGHBORS.map((n) => n.group))].map((g) => `<h2>${esc(g)}</h2>
 <ul class="list">
-${NEIGHBORS.map((n) => `<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.name)}</a><span class="sub">${esc(n.place)}</span><p>${esc(n.desc)}</p></li>`).join("\n")}
-</ul>
+${NEIGHBORS.filter((n) => n.group === g).map((n) => `<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.name)}</a><span class="sub">${esc(n.place)}</span><p>${esc(n.desc)}</p></li>`).join("\n")}
+</ul>`).join("\n")}
 <p>Run a free guide for your town? <a href="mailto:doug@hutsondesignstudio.com?subject=Neighboring%20town%20guide">Tell us about it</a>.</p>
 <p><a href="/guide/">← Back to the Trinidad guide</a></p>`,
   }));
