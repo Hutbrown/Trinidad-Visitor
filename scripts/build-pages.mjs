@@ -88,6 +88,8 @@ header.top a{color:#fff;text-decoration:none;font-weight:700}header.top nav a{fo
 main{max-width:880px;margin:0 auto;padding:22px 20px 40px}h1,ul.list li a,.grid a,header.top .in>a{font-family:Georgia,serif}.grid a span{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}h1{font-size:1.9rem;line-height:1.2;margin:.2em 0 .3em}
 .crumbs{font-size:.88rem;color:var(--muted)}.crumbs a{color:var(--muted)}.lead{color:var(--muted);font-size:1.05rem}
 .cta{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;padding:11px 18px;border-radius:10px;margin:6px 8px 6px 0}
+.hero{background:linear-gradient(180deg,rgba(43,74,94,0) 0%,rgba(43,74,94,.35) 40%,rgba(43,74,94,.88) 100%),url(/header-peak.jpg) center 36%/cover no-repeat #2B4A5E;color:#fff}.hero .in{max-width:880px;margin:0 auto;padding:130px 20px 20px}.hero h1{margin:0 0 .25em}.hero p{margin:0;max-width:600px;font-size:1.05rem}
+.home{display:block;margin:24px 0 18px;background:var(--blue);color:#fff;text-decoration:none;border-radius:14px;padding:16px 18px;text-align:center}.home small,.home strong{display:block}.home small{font-size:.9rem}.home strong{font-size:1.1rem;margin-top:2px}
 .cta.alt{background:#fff;color:var(--blue);border:1px solid var(--blue)}
 ul.list{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}ul.list li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 ul.list li a{font-weight:650;text-decoration:none;font-size:1.05rem}ul.list .sub{display:block;color:var(--muted);font-size:.92rem}
@@ -99,7 +101,7 @@ dl.facts dt{font-weight:650}dl.facts dd{margin:0}.deal{background:#FFF8E8;border
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}footer .in{max-width:880px;margin:0 auto;padding:18px 20px}
 `;
 
-function page({ title, desc, canon, crumbs = [], body, jsonld }) {
+function page({ title, desc, canon, crumbs = [], hero = "", body, jsonld }) {
   const nav = CATS.filter((c) => ["restaurants", "shops", "eatstay", "todo", "events"].includes(c.key))
     .map((c) => `<a href="/${c.slug}/">${esc(c.title)}</a>`).join("");
   const crumbHtml = crumbs.length
@@ -121,6 +123,7 @@ function page({ title, desc, canon, crumbs = [], body, jsonld }) {
 ${ld}
 </head><body>
 <header class="top"><div class="in"><a href="/guide/">Trinidad Colorado Guide</a><nav>${nav}</nav></div></header>
+${hero}
 <main>
 ${crumbHtml}
 ${body}
@@ -402,13 +405,15 @@ ${cat.key !== "events" || l.address ? `<a class="cta alt" href="${esc(mapLink(l.
     desc: nbDesc,
     canon: "/neighbors/",
     crumbs: [{ name: "Trinidad Guide", href: "/guide/" }, { name: "Neighboring Guides" }],
-    body: `<h1>Neighboring Town Guides</h1>
-<p class="lead">Road-tripping past Trinidad? These guides can help you plan the next stop.</p>
+    hero: `<div class="hero"><div class="in"><h1>Neighboring Town Guides</h1>
+<p>Road-tripping past Trinidad? These guides can help you plan the next stop. Nobody paid to be listed.</p></div></div>`,
+    body: `
 ${[...new Set(NEIGHBORS.map((n) => n.group))].map((g) => `<h2>${esc(g)}</h2>
 <ul class="list">
 ${NEIGHBORS.filter((n) => n.group === g).map((n) => `<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.name)}</a><span class="sub">${esc(n.place)}</span><p>${esc(n.desc)}</p></li>`).join("\n")}
 </ul>`).join("\n")}
 <p>Run a free guide for your town? <a href="mailto:doug@hutsondesignstudio.com?subject=Neighboring%20town%20guide">Tell us about it</a>.</p>
+<a class="home" href="${SITE}/?src=neighbors"><small>Staying in Trinidad?</small><strong>Open the free Trinidad Colorado Guide →</strong></a>
 <p><a href="/guide/">← Back to the Trinidad guide</a></p>`,
   }));
   urls.push({ loc: "/neighbors/", pri: "0.5" });
