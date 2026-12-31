@@ -4,6 +4,7 @@
 //
 // Output (written into the site root during the build only, never committed):
 //   /guide/                      hub page
+//   /neighbors/                  links to other towns' guides (not linked from the app)
 //   /<category>/                 one list page per category
 //   /<category>/<slug>/          one page per business / place / upcoming event
 //   /sitemap.xml, /robots.txt    rewritten for the new domain
@@ -35,6 +36,11 @@ const CATS = [
   { key: "fishing", slug: "fishing", title: "Fishing", h1: "Fishing near Trinidad, Colorado", intro: "Fishing spots near Trinidad, Colorado — species, licenses, access and fees.", schema: "Place" },
   { key: "history", slug: "history-art-culture", title: "History, Art & Culture", h1: "History, Art & Culture in Trinidad, Colorado", intro: "Museums, historic sites, art and culture in Trinidad, Colorado.", schema: "TouristAttraction" },
   { key: "services", slug: "services", title: "Services", h1: "Visitor Services in Trinidad, Colorado", intro: "Useful services for visitors to Trinidad, Colorado — medical, auto, fuel and more.", schema: "LocalBusiness" },
+];
+
+// Other towns' visitor guides, shown on /neighbors/. Add a line to add a neighbor.
+const NEIGHBORS = [
+  { name: "EstesPark360", url: "https://estespark360.org/", place: "Estes Park & Rocky Mountain National Park, Colorado", desc: "A free guide to Estes Park and Rocky Mountain National Park, written by local residents. Look here for dining, lodging, trails, wildlife and events." },
 ];
 
 // ---------- helpers ----------
@@ -384,6 +390,23 @@ ${cat.key !== "events" || l.address ? `<a class="cta alt" href="${esc(mapLink(l.
 <div class="grid">\n${cards}\n</div>`,
     jsonld: { "@context": "https://schema.org", "@type": "WebSite", name: "Trinidad Colorado Guide", url: SITE + "/" },
   }));
+
+  // neighboring town guides
+  const nbDesc = "Heading beyond Trinidad, Colorado? Free visitor guides from neighboring towns, picked by the Trinidad Colorado Guide.";
+  write("neighbors/index.html", page({
+    title: "Neighboring Town Guides | Trinidad Colorado Guide",
+    desc: nbDesc,
+    canon: "/neighbors/",
+    crumbs: [{ name: "Trinidad Guide", href: "/guide/" }, { name: "Neighboring Guides" }],
+    body: `<h1>Neighboring Town Guides</h1>
+<p class="lead">Road-tripping past Trinidad? These guides can help you plan the next stop.</p>
+<ul class="list">
+${NEIGHBORS.map((n) => `<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.name)}</a><span class="sub">${esc(n.place)}</span><p>${esc(n.desc)}</p></li>`).join("\n")}
+</ul>
+<p>Run a free guide for your town? <a href="mailto:doug@hutsondesignstudio.com?subject=Neighboring%20town%20guide">Tell us about it</a>.</p>
+<p><a href="/guide/">← Back to the Trinidad guide</a></p>`,
+  }));
+  urls.push({ loc: "/neighbors/", pri: "0.5" });
 
   // sitemap + robots (replace the old netlify.app ones in the deploy)
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
