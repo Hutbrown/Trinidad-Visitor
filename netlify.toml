@@ -7,3 +7,16 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Browser protections, added Jan 1 2027. They apply to every page.
+# IMPORTANT: if the app starts loading data from a NEW outside service, add its address to
+# connect-src below or the browser will block it. A map or video shown in a frame needs frame-src.
+# frame-ancestors lists the only other sites allowed to show the guide inside their own pages.
+# GPS features (such as a walking tour) need geolocation=(self) instead of geolocation=().
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https://ewhbaonztptekvmeqzky.supabase.co https://api.open-meteo.com; media-src 'self' blob:; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'self' https://hutsondesignstudio.com https://www.hutsondesignstudio.com"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
